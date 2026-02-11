@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7. Sınıf Matematik Oyunları</title>
+<style>
+body {
+    margin:0;
+    font-family: Arial, sans-serif;
+    background-color: #000; /* Siyah arka plan */
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+.container {
+    background-color: #111;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(255,255,255,0.2);
+    max-width: 700px;
+    width: 100%;
+    text-align: center;
+}
+h1 {
+    color: #f39c12;
+    margin-bottom: 20px;
+}
+button {
+    padding: 12px 25px;
+    font-size: 16px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+button:hover {
+    opacity: 0.8;
+}
+.start-btn { background-color: #e67e22; color: #fff; }
+.test-btn { background-color: #3498db; color: #fff; }
+
+input[type="text"], input[type="number"] {
+    padding: 10px;
+    font-size: 16px;
+    width: 80%;
+    margin-bottom: 20px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+.question {
+    font-size: 22px;
+    margin: 20px 0;
+}
+
+.score-board {
+    font-size: 20px;
+    margin-top: 20px;
+    color: #2ecc71;
+    font-weight: bold;
+}
+
+#wheelContainer {
+    position: relative;
+    margin: 20px auto;
+    width: 300px;
+    height: 300px;
+}
+
+#wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 8px solid #2980b9;
+    position: relative;
+    overflow: hidden;
+    transform: rotate(0deg);
+    transition: transform 4s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.segment {
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    top: 0;
+    right: 50%;
+    transform-origin: 100% 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    color: #fff;
+    border: 1px solid #fff;
+}
+
+#pointer {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 0; 
+    height: 0; 
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+    border-bottom: 25px solid red;
+    transform: translateX(-50%);
+    z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<!-- ANA EKRAN -->
+<div class="container" id="mainScreen">
+    <h1>7. Sınıf Matematik Oyunları 🎮</h1>
+    <button class="start-btn" onclick="showWheelGame()">Çarklı Soru Oyunu</button>
+    <button class="test-btn" onclick="showTestGame()">Test Soruları</button>
+</div>
+
+<!-- ÇARKLI OYUN -->
+<div class="container" id="wheelScreen" style="display:none;">
+    <h1>Çarklı Soru Oyunu 🎡</h1>
+    <input type="text" id="wheelPlayer" placeholder="Adınızı yazın">
+    <br>
+    <button onclick="startWheelGame()">Başla</button>
+</div>
+
+<div class="container" id="wheelGameScreen" style="display:none;">
+    <h1>Çarkı Çevir 🎯</h1>
+    <div id="wheelContainer">
+        <div id="wheel"></div>
+        <div id="pointer"></div>
+    </div>
+    <button onclick="spinWheel()">Çevir 🔄</button>
+    <div id="questionScreen" style="display:none;">
+        <div class="question" id="wheelQuestion"></div>
+        <input type="number" id="wheelAnswer" placeholder="Cevabınızı yazın">
+        <br>
+        <button onclick="submitWheelAnswer()">Cevabı Gönder</button>
+        <div class="score-board" id="wheelScore"></div>
+    </div>
+</div>
+
+<div class="container" id="wheelEndScreen" style="display:none;">
+    <h1>Tebrikler!</h1>
+    <div id="wheelFinalMessage"></div>
+    <div class="score-board" id="wheelFinalScore"></div>
+    <button onclick="restartWheelGame()">Ana Ekrana Dön</button>
+</div>
+
+<!-- TEST OYUNU -->
+<div class="container" id="testScreen" style="display:none;">
+    <h1>Test Soruları 📝</h1>
+    <input type="text" id="testPlayer" placeholder="Adınızı yazın">
+    <br>
+    <button onclick="startTestGame()">Başla</button>
+</div>
+
+<div class="container" id="testGameScreen" style="display:none;">
+    <h1>Test Soruları</h1>
+    <div class="question" id="testQuestion"></div>
+    <div id="testOptions"></div>
+    <button id="nextTestBtn" onclick="nextTestQuestion()" style="display:none;">Sonraki Soru</button>
+    <div class="score-board" id="testScore"></div>
+</div>
+
+<div class="container" id="testEndScreen" style="display:none;">
+    <h1>Tebrikler!</h1>
+    <div id="testFinalMessage"></div>
+    <div class="score-board" id="testFinalScore"></div>
+    <button onclick="restartTestGame()">Ana Ekrana Dön</button>
+</div>
+
+<script>
+// =================== ANA EKRAN YÖNLENDİRME ===================
+function showWheelGame(){
+    document.getElementById("mainScreen").style.display="none";
+    document.getElementById("wheelScreen").style.display="block";
+}
+function showTestGame(){
+    document.getElementById("mainScreen").style.display="none";
+    document.getElementById("testScreen").style.display="block";
+}
+
+// =================== ÇARKLI OYUN ===================
+let wheelPlayer="", wheelScore=0, wheelCurrent=0, wheelUsed=[];
+const wheelQuestions=[
+    {q:"2 x 3 = ?", a:6},{q:"4 x 5 = ?", a:20},{q:"6 x 7 = ?", a:42},{q:"8 x 9 = ?", a:72},
+    {q:"3 x 12 = ?", a:36},{q:"5 x 11 = ?", a:55},{q:"7 x 8 = ?", a:56},{q:"9 x 6 = ?", a:54},
+    {q:"12 x 2 = ?", a:24},{q:"11 x 3 = ?", a:33},{q:"10 x 4 = ?", a:40},{q:"3 x 9 = ?", a:27},
+    {q:"7 x 5 = ?", a:35},{q:"8 x 12 = ?", a:96},{q:"6 x 11 = ?", a:66}
+];
+const wheelDiv = document.getElementById("wheel");
+
+function createWheel(){
+    wheelDiv.innerHTML="";
+    const colors=["#3498db","#9b59b6","#e67e22","#1abc9c","#e74c3c"];
+    for(let i=0;i<15;i++){
+        const seg=document.createElement("div");
+        seg.classList.add("segment");
+        seg.style.transform=`rotate(${i*24}deg)`;
+        seg.style.backgroundColor=colors[i%colors.length];
+        seg.textContent=i+1;
+        wheelDiv.appendChild(seg);
+    }
+}
+
+function startWheelGame(){
+    wheelPlayer=document.getElementById("wheelPlayer").value.trim();
+    if(!wheelPlayer){ alert("Adınızı girin!"); return; }
+    document.getElementById("wheelScreen").style.display="none";
+    document.getElementById("wheelGameScreen").style.display="block";
+    wheelScore=0; wheelUsed=[]; wheelCurrent=0;
+    document.getElementById("wheelScore").textContent="Puan: "+wheelScore;
+    createWheel();
+}
+
+let spinning=false;
+function spinWheel(){
+    if(spinning) return;
+    if(wheelUsed.length>=wheelQuestions.length){ endWheelGame(); return; }
+    spinning=true;
+    let randIndex;
+    do { randIndex=Math.floor(Math.random()*15); } whil*
